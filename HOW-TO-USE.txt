@@ -1,104 +1,19 @@
-========================================================================
-DataVault Web Decryptor — How to Use (Online & Offline Guide)
-========================================================================
-
-DataVault Web Decryptor is a decrypt-only, 100% client-side recovery
-tool for DataVault .vlt containers and V5/V6/V3 .dat files. All key
-derivation and decryption happen strictly in volatile RAM with zero
-network uploads (enforced via Content-Security-Policy: connect-src 'none').
-
-------------------------------------------------------------------------
-MODE 1: ONLINE MODE (LIVE WEBPAGE — EASIEST)
-------------------------------------------------------------------------
-1. Open the official GitHub Pages URL in Chrome, Edge, Firefox, or Safari:
-   https://YOUR_USERNAME.github.io/YOUR_REPO/
-2. Wait for the page to finish loading (you may disconnect from the
-   internet after the page loads — zero network requests are ever made).
-3. Drag and drop your .vlt or .dat file (or click the upload box).
-4. Select your key mode (24-Word Recovery Phrase, DVK1-... Share Key,
-   or 64-Char Hex Key) and enter your key.
-5. Click "Decrypt File in RAM", then click "Download Decrypted File".
-6. Click "Wipe Memory & Reset", close the browser tab, and delete the
-   downloaded plaintext copy once moved back into secure storage.
-
-------------------------------------------------------------------------
-MODE 2: OFFLINE MODE (DOWNLOAD .ZIP — RECOMMENDED FOR RECOVERY PHRASES)
-------------------------------------------------------------------------
-IMPORTANT: Do NOT double-click index.html directly (file://). Modern
-browsers block Web Workers, ES modules, and WebCrypto on file:// URLs.
-Always serve the extracted folder on 127.0.0.1 using the steps below.
-
-------------------------------------------------------------------------
-WINDOWS INSTRUCTIONS (Windows 10 / 11)
-------------------------------------------------------------------------
-Step 1 — Verify SHA-256 Checksum (Recommended)
-  Open PowerShell in the folder containing the downloaded .zip and
-  SHA256SUMS.txt, then run:
-    Get-FileHash .\datavault-web-decryptor-*.zip -Algorithm SHA256
-    Get-Content .\SHA256SUMS.txt
-  Confirm both 64-character hashes match identically.
-
-Step 2 — Extract the .zip
-  Right-click the .zip file -> "Extract All..." -> open the extracted
-  "datavault-web-decryptor" folder (the folder containing index.html).
-
-Step 3 — Disconnect from the Internet (Optional, Recommended)
-
-Step 4 — Start a Local Offline Server (Choose Option A or Option B)
-  Open PowerShell or Command Prompt inside the extracted folder
-  (Shift + Right-Click inside the folder -> "Open in Terminal"):
-
-  Option A — Using Python 3 (if installed):
-    py -m http.server 8080 --bind 127.0.0.1
-    (or: python -m http.server 8080 --bind 127.0.0.1)
-
-  Option B — Using Node.js (if installed):
-    npx --yes serve -l tcp://127.0.0.1:8080 .
-
-Step 5 — Open in Your Browser
-  Navigate to:
-    http://127.0.0.1:8080
-
-Step 6 — Decrypt & Clean Up
-  Decrypt and save your file, click "Wipe Memory & Reset", close the
-  browser tab, and press Ctrl + C in the terminal window to stop the
-  local server.
-
-------------------------------------------------------------------------
-LINUX INSTRUCTIONS (Ubuntu, Debian, Fedora, Arch, etc.)
-------------------------------------------------------------------------
-Step 1 — Verify SHA-256 Checksum (Recommended)
-  Open a terminal in the folder containing the downloaded .zip and
-  SHA256SUMS.txt, then run:
-    sha256sum -c SHA256SUMS.txt
-  Confirm it prints: OK
-
-Step 2 — Extract the .zip
-    unzip datavault-web-decryptor-*.zip
-    cd datavault-web-decryptor
-
-Step 3 — Disconnect from the Internet (Optional, Recommended)
-
-Step 4 — Start a Local Offline Server (Choose Option A or Option B)
-
-  Option A — Using Python 3 (pre-installed on almost all Linux distros):
-    python3 -m http.server 8080 --bind 127.0.0.1
-
-  Option B — Using Node.js:
-    npx --yes serve -l tcp://127.0.0.1:8080 .
-
-Step 5 — Open in Your Browser
-  Navigate to:
-    http://127.0.0.1:8080
-
-Step 6 — Decrypt & Clean Up
-  Decrypt and save your file, click "Wipe Memory & Reset", close the
-  browser tab, and press Ctrl + C in the terminal to stop the server.
-
-------------------------------------------------------------------------
-TROUBLESHOOTING
-------------------------------------------------------------------------
-- "Address already in use" on port 8080: Replace 8080 with 8081 or 8888
-  and open http://127.0.0.1:8081 instead.
-- "WebCrypto Unavailable" banner: Confirm the browser address bar uses
-  http://127.0.0.1 or http://localhost (not a LAN IP like 192.168.x.x).
+DataVault Web Decryptor
+​An open-source, decrypt-only, 100% client-side recovery tool for DataVault .vlt containers and V5/V6/V3 .dat files.
+​All cryptographic operations run natively inside a browser Web Worker using WebCrypto (crypto.subtle) in volatile RAM—with zero backend servers, zero WebAssembly, zero trackers, and zero network calls (Content-Security-Policy: connect-src 'none').
+​Scope & Transparency Note: This repository open-sources the client-side decryption and recovery path so anyone can verify how DataVault containers are decoded and run disaster recovery offline. It contains no encryption, vault-creation, or cloud-sync code.
+​How to Use
+​Choose either Online Mode (instant webpage) or Offline Mode (downloadable .zip bundle for air-gapped recovery). Full step-by-step instructions are also bundled inside every release in HOW-TO-USE.txt.
+​Option 1: Online Mode (Live Webpage)
+​Open the live static webpage directly in your browser:
+​Web App: https://wedevelopinpk.github.io/Datavault-WebDecryptor/
+​1. Open the link above in Chrome, Edge, Firefox, or Safari.
+​2. (Optional) Disconnect from the internet once the page finishes loading—decryption runs 100% locally in RAM with zero network requests.
+​3. Drop or select your .vlt or .dat file, enter your 24-word BIP-39 Recovery Phrase, DVK1-... Share Key, or 64-char Hex Key, and click Decrypt File in RAM.
+​4. Click Download Decrypted File, then click Wipe Memory & Reset and close the tab.
+​Option 2: Offline Mode (Download .zip Release — Recommended for Recovery Phrases)
+​1. Go to Releases and download both:
+​datavault-web-decryptor-v1.0.0-offline.zip
+​SHA256SUMS.txt
+​2. Follow the instructions for your operating system below (also included inside the .zip as HOW-TO-USE.txt):
+​Windows (10 / 11)
