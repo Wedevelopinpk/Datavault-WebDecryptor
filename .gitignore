@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules/
+dist/
+release/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# Safety guardrail: never commit personal or test encrypted DataVault files
+*.vlt
+*.dat
+*.fname
+key.bin
+cloud.bin

@@ -1,0 +1,107 @@
+name: Build, Verify, Deploy Pages & Offline Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-and-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install pinned dependencies
+        run: npm ci
+
+      - name: Typecheck and build static bundle
+        run: npm run build
+
+      - name: Verify zero external runtime URLs in dist/
+        run: |
+          if grep -RInE 'https?://' dist/; then
+            echo "::error::External URL detected in dist/ output. Offline zero-network guarantee violated."
+            exit 1
+          fi
+          echo "Verified: zero http:// or https:// references in dist/."
+
+      - name: Package offline release archive & SHA-256 checksums
+        run: |
+          mkdir -p release/stage/datavault-web-decryptor
+          cp -r dist/* release/stage/datavault-web-decryptor/
+          cp HOW-TO-USE.txt release/stage/datavault-web-decryptor/HOW-TO-USE.txt
+
+          RELEASE_TAG="${GITHUB_REF_NAME:-dev}"
+          SAFE_TAG="$(echo "$RELEASE_TAG" | tr '/ ' '__')"
+          ARCHIVE_NAME="datavault-web-decryptor-${SAFE_TAG}-offline.zip"
+
+          (cd release/stage && zip -r "../${ARCHIVE_NAME}" datavault-web-decryptor)
+          (cd release && sha256sum "${ARCHIVE_NAME}" > SHA256SUMS.txt)
+          cat release/SHA256SUMS.txt
+
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+      - name: Upload offline release bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-release-bundle
+          path: |
+            release/*.zip
+            release/SHA256SUMS.txt
+          retention-days: 30
+
+  deploy-pages:
+    needs: build-and-verify
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  publish-release:
+    needs: build-and-verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download offline release bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: offline-release-bundle
+          path: release
+
+      - name: Create GitHub Release with SHA256SUMS.txt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            release/*.zip \
+            release/SHA256SUMS.txt \
+            --title "DataVault Web Decryptor ${GITHUB_REF_NAME}" \
+            --notes "Standalone, zero-network, pure-RAM offline decryptor for DataVault \`.vlt\` containers and V5/V6/V3 \`.dat\` files. Verify integrity with \`sha256sum -c SHA256SUMS.txt\` before running locally."

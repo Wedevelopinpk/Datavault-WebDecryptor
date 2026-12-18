@@ -1,0 +1,23 @@
+{
+  "name": "datavault-web-decryptor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline, client-side, pure-RAM decrypt-only web tool for DataVault .vlt containers and V5/V6 .dat files.",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "dependencies": {
+    "@scure/bip39": "2.4.0"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}
