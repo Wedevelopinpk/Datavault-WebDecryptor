@@ -1,0 +1,226 @@
+/* Top Play Store Copy-Box Banner & How Security Works Page (Obsidian & Gold) */
+
+.nav-link-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.app-promo-banner {
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(234, 185, 73, 0.38);
+  background: linear-gradient(
+    135deg,
+    rgba(234, 185, 73, 0.12) 0%,
+    rgba(22, 27, 34, 0.94) 55%,
+    rgba(14, 17, 23, 0.98) 100%
+  );
+}
+
+.app-promo-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.app-promo-icon {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #eab949;
+  background: rgba(234, 185, 73, 0.12);
+  border: 1px solid rgba(234, 185, 73, 0.32);
+}
+
+.app-promo-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.app-promo-title {
+  margin: 0.45rem 0 0.35rem;
+  font-size: clamp(1.2rem, 2.3vw, 1.5rem);
+  line-height: 1.25;
+  color: #f4d06f;
+  letter-spacing: -0.01em;
+}
+
+.app-promo-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #b7c2d0;
+}
+
+.app-promo-copy-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.65rem;
+}
+
+.app-promo-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: text;
+  user-select: all;
+}
+
+.app-promo-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.app-promo-hint {
+  margin: 0.6rem 0 0;
+  display: block;
+}
+
+/* Next-page Security Navigation Card */
+.security-nav-card {
+  grid-column: 1 / -1;
+  border: 1px solid rgba(234, 185, 73, 0.28);
+}
+
+.security-nav-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.security-nav-layout .card-header {
+  margin-bottom: 0;
+  flex: 1 1 320px;
+}
+
+.security-nav-cta {
+  text-decoration: none;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+/* Dedicated security.html layout */
+.security-page-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.security-hero-card {
+  border: 1px solid rgba(234, 185, 73, 0.35);
+}
+
+.security-hero-title {
+  margin: 0.65rem 0 0.65rem;
+  font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+  line-height: 1.25;
+  color: #f4d06f;
+}
+
+.security-lead {
+  margin: 0 0 1.25rem;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: #cfd8e3;
+}
+
+.proof-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.9rem;
+}
+
+.proof-item {
+  padding: 1rem;
+  border-radius: 12px;
+  background: rgba(14, 17, 23, 0.72);
+  border: 1px solid rgba(234, 185, 73, 0.2);
+}
+
+.proof-item h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.98rem;
+  color: #eab949;
+}
+
+.proof-item p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #b7c2d0;
+}
+
+.arch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.arch-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 190px) 1fr;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: rgba(14, 17, 23, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.arch-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #eab949;
+}
+
+.arch-detail {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #cfd8e3;
+}
+
+.verify-steps {
+  margin: 0 0 1.25rem;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  color: #cfd8e3;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.security-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.security-footer-actions a {
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .app-promo-copy-row {
+    flex-direction: column;
+  }
+
+  .app-promo-btn,
+  .security-nav-cta {
+    width: 100%;
+    text-align: center;
+  }
+
+  .arch-row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+}

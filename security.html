@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Technical breakdown of DataVault encryption architecture and why open-source offline decryption proves real authenticated encryption."
+    />
+    <title>How Security Works — DataVault Encryption Architecture</title>
+    <link rel="stylesheet" href="/src/styles/obsidian-gold.css" />
+    <link rel="stylesheet" href="/src/styles/promo-security.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand-lockup">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+              <path
+                d="M12 2.5L4.5 5.8v5.6c0 4.8 3.2 9.1 7.5 10.4 4.3-1.3 7.5-5.6 7.5-10.4V5.8L12 2.5Z"
+                fill="rgba(234, 185, 73, 0.16)"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+              <rect
+                x="8.8"
+                y="11"
+                width="6.4"
+                height="4.8"
+                rx="1.2"
+                stroke="currentColor"
+                stroke-width="1.7"
+              />
+              <path
+                d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">How DataVault Security Works</h1>
+            <p class="brand-subtitle">Zero-knowledge encryption architecture &amp; cryptographic proof</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <a href="./index.html" class="btn btn-tonal btn-sm nav-link-btn">
+            &larr; Back to Decryptor
+          </a>
+          <span class="trust-pill" title="Enforced by Content-Security-Policy: connect-src 'none'">
+            <span class="trust-dot" aria-hidden="true"></span>
+            Offline / Zero-Network
+          </span>
+        </div>
+      </header>
+
+      <main class="main-grid security-page-grid">
+        <!-- Hero Proof Thesis -->
+        <section class="vault-card security-hero-card" aria-labelledby="heading-proof-thesis">
+          <span class="format-badge format-badge-gold">Verifiable Cryptography</span>
+          <h2 id="heading-proof-thesis" class="security-hero-title">
+            Why Open-Source Decryption Proves Real Encryption Exists
+          </h2>
+          <p class="security-lead">
+            Many "vault" apps merely rename files, hide folders with a leading dot, or rely on
+            closed-source claims you cannot verify. DataVault takes a verifiable approach:
+            <strong>authenticated encryption (AEAD) cannot be faked</strong>. Because this
+            open-source decryptor unlocks your real <code>.vlt</code> and <code>.dat</code> files
+            strictly offline using standard browser WebCrypto (<code>crypto.subtle</code>), you can
+            independently prove the exact encryption protecting your data.
+          </p>
+
+          <div class="proof-grid">
+            <article class="proof-item">
+              <h3>1. Authentication Tags Reject Fake Encryption</h3>
+              <p>
+                Every AES-256-GCM file and every 4 KB Google Tink streaming chunk carries a
+                128-bit cryptographic authentication tag. If a file were merely hidden, XORed, or
+                tampered with by even a single bit, <code>crypto.subtle.decrypt()</code> would
+                immediately abort with an authentication failure.
+              </p>
+            </article>
+
+            <article class="proof-item">
+              <h3>2. Exact Algorithm &amp; Key Match</h3>
+              <p>
+                Symmetric decryption only succeeds when the ciphertext was encrypted with the
+                exact inverse cipher, nonce/salt header, HKDF subkey derivation, and key hierarchy.
+                A successful offline decryption in this open-source code proves the Android app
+                actually produced standards-compliant AES-256-GCM / Tink Streaming AEAD ciphertext.
+              </p>
+            </article>
+
+            <article class="proof-item">
+              <h3>3. Zero-Server &amp; Zero-Backdoor Independence</h3>
+              <p>
+                This page runs with <code>Content-Security-Policy: connect-src 'none'</code> and
+                ships as an air-gapped offline <code>.zip</code>. Decrypting your files with your
+                airplane mode enabled proves no remote server, account token, or hidden developer
+                master key is involved.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Layer 1: Key Hierarchy -->
+        <section class="vault-card" aria-labelledby="heading-key-hierarchy">
+          <div class="card-header">
+            <span class="step-badge">1</span>
+            <div>
+              <h2 id="heading-key-hierarchy" class="card-title">
+                Root Secret, Argon2id Unlock &amp; Isolated Subkeys
+              </h2>
+              <p class="card-subtitle">
+                Your Master Key never encrypts files directly &mdash; every domain receives its own
+                cryptographically isolated subkey.
+              </p>
+            </div>
+          </div>
+
+          <div class="arch-list">
+            <div class="arch-row">
+              <div class="arch-label">Root Recovery Key</div>
+              <div class="arch-detail">
+                A random <strong>256-bit Master Key</strong> encoded as a standard
+                <strong>24-word BIP-39 Recovery Phrase</strong> (or 64-character hex representation)
+                generated on-device.
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">Password Protection</div>
+              <div class="arch-detail">
+                Your daily vault password derives a key-encryption key via memory-hard
+                <strong>Argon2id</strong> (3 iterations, 64 MiB RAM, 1 thread) to wrap the Master
+                Key inside <code>key.bin</code> with <strong>AES-256-GCM</strong>. Changing your
+                password re-wraps <code>key.bin</code> without re-encrypting gigabytes of files.
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">Domain Subkeys</div>
+              <div class="arch-detail">
+                Isolated subkeys are derived in RAM using <strong>HMAC-SHA256</strong> and
+                <strong>HKDF-SHA256</strong> with domain-separated context labels for file payloads,
+                encrypted thumbnails (<code>.view</code>), cloud container sealing, and Vault ID
+                identification.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Layer 2: At-Rest File Encryption -->
+        <section class="vault-card" aria-labelledby="heading-file-encryption">
+          <div class="card-header">
+            <span class="step-badge">2</span>
+            <div>
+              <h2 id="heading-file-encryption" class="card-title">
+                At-Rest Local Encryption (<code>.dat</code> + <code>.fname</code>)
+              </h2>
+              <p class="card-subtitle">
+                Every photo, video, and document is encrypted individually with randomized UUID v4
+                storage names and zero plaintext thumbnails.
+              </p>
+            </div>
+          </div>
+
+          <div class="arch-list">
+            <div class="arch-row">
+              <div class="arch-label">Files &lt; 5 MB (V5)</div>
+              <div class="arch-detail">
+                Encrypted with native <strong>AES-256-GCM</strong> using fresh random IVs and
+                verified authentication tags before any plaintext is released.
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">Files &ge; 5 MB (V6)</div>
+              <div class="arch-detail">
+                Encrypted with <strong>Google Tink Streaming AEAD</strong>
+                (<code>AES256-GCM-HKDF-4KB</code>), splitting large videos into authenticated 4 KB
+                segments so DataVault can seek and stream playback directly in RAM without writing
+                decrypted copies to disk.
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">Metadata &amp; Index</div>
+              <div class="arch-detail">
+                Original filenames, folder paths, and timestamps are stored inside encrypted
+                <code>.fname</code> sidecars and an AES-256 <strong>SQLCipher</strong> local
+                database &mdash; never in cleartext filenames on disk.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Layer 3: Two-Layer .vlt Cloud & Share Containers -->
+        <section class="vault-card" aria-labelledby="heading-vlt-containers">
+          <div class="card-header">
+            <span class="step-badge">3</span>
+            <div>
+              <h2 id="heading-vlt-containers" class="card-title">
+                Two-Layer <code>.vlt</code> Containers for Cloud Sync &amp; Sharing
+              </h2>
+              <p class="card-subtitle">
+                End-to-end encrypted before leaving your device &mdash; cloud hosts see only opaque
+                UUID containers.
+              </p>
+            </div>
+          </div>
+
+          <div class="arch-list">
+            <div class="arch-row">
+              <div class="arch-label">Inner Layer</div>
+              <div class="arch-detail">
+                Your already-encrypted <code>.dat</code> file payload paired with its encrypted
+                <code>.fname</code> metadata sidecar.
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">Outer Cloud Seal</div>
+              <div class="arch-detail">
+                Both inner payloads are bundled atomically inside an outer
+                <strong>Google Tink Streaming AEAD</strong> envelope (<code>.vlt</code>) derived
+                from your Master Key (or a one-time <code>DVK1-...</code> Share Key for secure file
+                sharing).
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">Scope Transparency</div>
+              <p class="arch-detail">
+                This repository open-sources the <strong>decrypt-only</strong> recovery path so
+                anyone can audit how <code>.vlt</code> and <code>.dat</code> headers, HKDF subkeys,
+                and AEAD tags are verified and permanently recover their own files offline. Device
+                encryption, vault management, and cloud sync run inside the DataVault Android app.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- How to Independently Test It Yourself -->
+        <section class="vault-card" aria-labelledby="heading-verify-yourself">
+          <div class="card-header">
+            <span class="step-badge">4</span>
+            <div>
+              <h2 id="heading-verify-yourself" class="card-title">
+                Verify It Yourself in 60 Seconds
+              </h2>
+              <p class="card-subtitle">
+                Don&rsquo;t trust marketing claims &mdash; test a real encrypted file offline.
+              </p>
+            </div>
+          </div>
+
+          <ol class="verify-steps">
+            <li>
+              Export any encrypted <code>.vlt</code> file (or grab a raw <code>.dat</code> file
+              from your vault folder or cloud drive) and inspect it in a hex/text viewer to confirm
+              zero readable plaintext or filename metadata.
+            </li>
+            <li>
+              Disconnect your device from Wi-Fi / mobile data (or download the offline release
+              <code>.zip</code> and verify its <code>SHA256SUMS.txt</code>).
+            </li>
+            <li>
+              Open the decryptor, drop the file in, enter your <strong>24-word Recovery Phrase</strong>
+              or <strong><code>DVK1</code> Share Key</strong>, and watch native browser WebCrypto
+              authenticate and recover the exact original file in RAM.
+            </li>
+            <li>
+              Flip a single byte in a copy of that <code>.vlt</code> or <code>.dat</code> file and
+              try again &mdash; WebCrypto will immediately reject it, proving real AEAD integrity
+              protection.
+            </li>
+          </ol>
+
+          <div class="security-footer-actions">
+            <a href="./index.html" class="btn btn-primary">
+              &larr; Open Offline Decryptor
+            </a>
+          </div>
+        </section>
+
+        <!-- App Download Copy Box -->
+        <section class="vault-card app-promo-banner" aria-labelledby="heading-download-app-sec">
+          <div class="app-promo-header">
+            <div class="app-promo-copy">
+              <span class="format-badge format-badge-gold">Official Android App &middot; Google Play</span>
+              <h2 id="heading-download-app-sec" class="app-promo-title">
+                Download DataVault: Photo &amp; Video Vault
+              </h2>
+              <p class="app-promo-subtitle">
+                Copy the official Google Play Store link below and paste it into your browser:
+              </p>
+            </div>
+          </div>
+
+          <div class="app-promo-copy-row">
+            <label for="playstore-link-input-sec" class="sr-only">Google Play Store link</label>
+            <input
+              id="playstore-link-input-sec"
+              type="text"
+              class="key-input mono-input app-promo-input"
+              value="play.google.com/store/apps/details?id=com.wedevelopinpk.datavault"
+              readonly
+              aria-label="Google Play Store link for DataVault Photo and Video Vault"
+            />
+            <button
+              type="button"
+              class="btn btn-primary app-promo-btn"
+              data-copy-target="playstore-link-input-sec"
+              data-copy-status="playstore-copy-status-sec"
+            >
+              Copy Link
+            </button>
+          </div>
+          <p id="playstore-copy-status-sec" class="key-status-text app-promo-hint" aria-live="polite">
+            No external links on this page &mdash; copy and paste into your browser to open Google Play.
+          </p>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <p>
+          DataVault Web Decryptor &middot; Decrypt-Only &middot; Native WebCrypto
+          (AES-256-GCM, HMAC-SHA256, HKDF-SHA256, Tink AES256_GCM_HKDF_4KB)
+        </p>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/ui/promoCopy.ts"></script>
+  </body>
+</html>

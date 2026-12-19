@@ -21,6 +21,12 @@ export default defineConfig({
     format: 'es',
   },
   build: {
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        security: 'security.html',
+      },
+    },
     outDir: 'dist',
     emptyOutDir: true,
     target: 'es2022',
